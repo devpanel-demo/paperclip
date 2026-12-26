@@ -62,7 +62,7 @@ If the password contains reserved URL characters, percent-encode it before inter
 | Variable | Default | Description |
 | --- | --- | --- |
 | `PORT` | `3000` | Port Paperclip listens on. |
-| `PAPERCLIP_HOME` | `/var/www/html/.paperclip` | Paperclip data directory (config, secrets, embedded DB, workspaces). |
+| `PAPERCLIP_HOME` | `${APP_ROOT:-${WEB_ROOT}}/.paperclip` | Paperclip data directory (config, secrets, embedded DB, workspaces). Resolves at runtime from `$APP_ROOT`, then `$WEB_ROOT`. Falls back to `/var/www/html/.paperclip` only if neither variable is set. |
 | `PAPERCLIP_NO_BROWSER` | `1` | Prevents onboarding from trying to open a browser. |
 | `PAPERCLIP_DEPLOYMENT_MODE` | `authenticated` | Requires login. First access uses a bootstrap CEO invite. |
 | `PAPERCLIP_BIND` | `lan` | Bind Paperclip on all interfaces so DevPanel can route to port `3000`. |
@@ -90,7 +90,7 @@ Paperclip stores instance config, secrets, workspaces, and the embedded database
 
 | Path | When to use |
 | --- | --- |
-| `/var/www/html/.paperclip` | Default. Lives on the application volume at `/var/www/html`. |
+| `${APP_ROOT:-${WEB_ROOT}}/.paperclip` | Default. Resolves from `$APP_ROOT`, then `$WEB_ROOT`. Falls back to `/var/www/html/.paperclip` only if neither variable is set. |
 | `/paperclip` | Pre-created and owned by `www:www`. Mount a dedicated PVC here and set `PAPERCLIP_HOME=/paperclip`. |
 
 If you use external PostgreSQL, still persist `PAPERCLIP_HOME` so config, secrets, and workspaces survive restarts.
@@ -154,6 +154,7 @@ docker build -t devpanel/paperclip:local .
 docker run --rm -it \
   -e PAPERCLIP_PUBLIC_URL=http://localhost:3000 \
   -p 3000:3000 -p 8080:8080 \
-  -v "$PWD/.paperclip:/var/www/html/.paperclip" \
+  -e APP_ROOT=/data \
+  -v "$PWD/.paperclip:/data/.paperclip" \
   devpanel/paperclip:local
 ```

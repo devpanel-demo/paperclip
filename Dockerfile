@@ -51,7 +51,7 @@ RUN mkdir -p /opt/paperclip && cd /opt/paperclip && npm init -y >/dev/null \
 
 # Paperclip runtime defaults. The entrypoint starts Paperclip as the
 # foreground main process on PORT (default 3000 from the base image).
-ENV PAPERCLIP_HOME=/var/www/html/.paperclip
+# PAPERCLIP_HOME is left unset so it resolves at runtime from APP_ROOT/WEB_ROOT.
 ENV PAPERCLIP_NO_BROWSER=1
 ENV PAPERCLIP_DEPLOYMENT_MODE=authenticated
 ENV PAPERCLIP_BIND=lan

@@ -14,7 +14,9 @@ The image extends `devpanel/nodejs:26-base` (Debian Bookworm, Node 26, user `www
 - Install Paperclip project-locally in `/opt/paperclip`. Do **not** use `npm install -g paperclipai`.
 - Set `ENV CLAUDE_CODE_EXECUTABLE=/usr/local/bin/claude`.
 - Paperclip is the default foreground main process on `PORT=3000` when `DP_APP_CMD` is unset. `DP_APP_CMD` is an optional override.
-- Keep `PAPERCLIP_HOME=/var/www/html/.paperclip`, `PAPERCLIP_DEPLOYMENT_MODE=authenticated`, and `PAPERCLIP_BIND=lan`.
+- Leave `PAPERCLIP_HOME` unset in the image. At runtime it defaults to `${APP_ROOT:-${WEB_ROOT}}/.paperclip`, falling back to `/var/www/html/.paperclip` only if neither `$APP_ROOT` nor `$WEB_ROOT` is set.
+- Keep `PAPERCLIP_DEPLOYMENT_MODE=authenticated` and `PAPERCLIP_BIND=lan`.
+- Do not hard-code `/var/www/html` as the application mount; DevPanel may set `$APP_ROOT` or `$WEB_ROOT` to another path.
 - Preserve the DevPanel custom package installer hook and the `code-server` block in `scripts/docker-entrypoint.sh`.
 - `VERSION` must be SemVer `X.Y.Z`. On `main`, `devpanel/paperclip:v${VERSION}` is immutable; bump `VERSION` before republishing.
 
