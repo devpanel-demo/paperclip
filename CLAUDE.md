@@ -1,0 +1,33 @@
+# CLAUDE.md — DevPanel Paperclip image
+
+## Project purpose
+
+This repo builds and publishes the standalone DevPanel Paperclip Docker image to Docker Hub as `devpanel/paperclip`.
+
+The image extends `devpanel/nodejs:26-base` (Debian Bookworm, Node 26, user `www`, code-server on 8080, default `PORT=3000`).
+
+## Conventions
+
+- Base image: `ARG BASE_IMAGE=devpanel/nodejs:26-base` / `FROM ${BASE_IMAGE}`.
+- Do **not** install Tailscale.
+- Install OpenCode globally as `opencode-ai@latest` (CLI binary `opencode`). Do **not** install OpenClaw.
+- Install Paperclip project-locally in `/opt/paperclip`. Do **not** use `npm install -g paperclipai`.
+- Set `ENV CLAUDE_CODE_EXECUTABLE=/usr/local/bin/claude`.
+- Paperclip is the default foreground main process on `PORT=3000` when `DP_APP_CMD` is unset. `DP_APP_CMD` is an optional override.
+- Keep `PAPERCLIP_HOME=/var/www/html/.paperclip`, `PAPERCLIP_DEPLOYMENT_MODE=authenticated`, and `PAPERCLIP_BIND=lan`.
+- Preserve the DevPanel custom package installer hook and the `code-server` block in `scripts/docker-entrypoint.sh`.
+- `VERSION` must be SemVer `X.Y.Z`. On `main`, `devpanel/paperclip:v${VERSION}` is immutable; bump `VERSION` before republishing.
+
+## Image tags
+
+- `develop` → `devpanel/paperclip:rc` and `devpanel/paperclip:v${VERSION}-rc.${GITHUB_RUN_NUMBER}` using `devpanel/nodejs:26-base-rc`
+- `main` → `devpanel/paperclip:latest` and `devpanel/paperclip:v${VERSION}` using `devpanel/nodejs:26-base`
+
+## AI agent pipeline
+
+1. Label an issue `ai-task`, or comment `@claude` on an issue.
+2. `ai-implement.yml` implements the issue on a branch from `main` and opens a PR to `develop` with labels `ai-task` and `ai-review-round-0`.
+3. `ai-review.yml` reviews the PR. `REVIEW_DECISION: APPROVE` squash-merges into `develop`. `REVIEW_DECISION: REQUEST_CHANGES` starts the fix loop (max 5 rounds, then `needs-human-review`).
+4. After CI passes on `develop`, `ai-promote.yml` opens a `develop` → `main` Release PR labeled `release` for manual merge.
+
+Required secrets: `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `ANTHROPIC_API_KEY`, `PAT_TOKEN`.

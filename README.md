@@ -134,6 +134,19 @@ Image versions come from the [`VERSION`](VERSION) file and must be SemVer `X.Y.Z
 
 GitHub Actions needs `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
 
+## CI automation
+
+Required repository secrets:
+
+| Secret | Purpose |
+| --- | --- |
+| `DOCKERHUB_USERNAME` | Docker Hub login for image publish and README sync |
+| `DOCKERHUB_TOKEN` | Docker Hub token for image publish and README sync |
+| `ANTHROPIC_API_KEY` | Claude Code Actions for implement, review, and fix jobs |
+| `PAT_TOKEN` | Personal access token with `repo` and `workflow` scopes so automation can push branches, open PRs, and update workflow files |
+
+The automated pipeline uses the `develop` branch plus these labels: `ai-task`, `ai-review-round-0` through `ai-review-round-5`, `needs-human-review`, and `release`. Create the `develop` branch and those labels before enabling the AI workflows.
+
 ## Local build
 
 ```bash
