@@ -4,7 +4,7 @@ Standalone DevPanel Docker template for [Paperclip](https://paperclip.ing), the 
 
 It extends `devpanel/nodejs:26-base` (Debian Bookworm, Node 26, user `www`, code-server on port 8080) and adds AI SDKs, coding CLIs, and a project-local Paperclip install. Tailscale is not included.
 
-Paperclip starts automatically as the container's main process on `PORT` (default `3000`). You do not need to set `DP_APP_CMD`.
+Paperclip starts automatically as the container's main process on `PORT`. If `PORT` is unset, the entrypoint defaults it to `3000`. The Dockerfile does not hard-code `EXPOSE`, so the listening port stays dynamic. You do not need to set `DP_APP_CMD`.
 
 ## Image tags
 
@@ -18,7 +18,7 @@ Release tags are immutable. If `devpanel/paperclip:vX.Y.Z` already exists, the `
 ## Deploy on DevPanel
 
 1. Create an application from this repository, or point DevPanel at the published image `devpanel/paperclip:latest`.
-2. Route the application to port `3000`. Paperclip listens on `PORT`, which defaults to `3000`.
+2. Route the application to `$PORT`. Paperclip listens on `PORT` when it is set, and on `3000` when `PORT` is unset.
 3. Persist Paperclip state (see [Persistence](#persistence)).
 4. Leave `DP_APP_CMD` empty so the entrypoint starts Paperclip. Set `DP_APP_CMD` only when you want to replace that default process.
 5. After the first start, claim the instance with the bootstrap CEO invite URL (see [First login](#first-login)).
@@ -61,11 +61,11 @@ If the password contains reserved URL characters, percent-encode it before inter
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `PORT` | `3000` | Port Paperclip listens on. |
+| `PORT` | `3000` if unset | Port Paperclip listens on. Set this at runtime; the image does not hard-code `EXPOSE`. |
 | `PAPERCLIP_HOME` | `${APP_ROOT:-${WEB_ROOT}}/.paperclip` | Paperclip data directory (config, secrets, embedded DB, workspaces). Resolves at runtime from `$APP_ROOT`, then `$WEB_ROOT`. Falls back to `/var/www/html/.paperclip` only if neither variable is set. |
 | `PAPERCLIP_NO_BROWSER` | `1` | Prevents onboarding from trying to open a browser. |
 | `PAPERCLIP_DEPLOYMENT_MODE` | `authenticated` | Requires login. First access uses a bootstrap CEO invite. |
-| `PAPERCLIP_BIND` | `lan` | Bind Paperclip on all interfaces so DevPanel can route to port `3000`. |
+| `PAPERCLIP_BIND` | `lan` | Bind Paperclip on all interfaces so DevPanel can route to `$PORT`. |
 | `PAPERCLIP_PUBLIC_URL` | `https://$DP_HOSTNAME` when unset | Public URL used for invites and redirects. |
 | `PAPERCLIP_ALLOWED_HOSTNAMES` | `$DP_HOSTNAME` when unset | Hostnames Paperclip accepts. |
 | `PAPERCLIP_AUTH_PUBLIC_BASE_URL` | unset | Optional auth origin. Set this to the same value as `PAPERCLIP_PUBLIC_URL` if you need a fixed Better Auth base URL. |
@@ -99,7 +99,7 @@ If you use external PostgreSQL, still persist `PAPERCLIP_HOME` so config, secret
 
 This image runs Paperclip in `authenticated` mode. The first CEO account is created from a one-time invite URL, not from an open sign-up page.
 
-1. Start the application and wait until Paperclip is listening on port `3000`.
+1. Start the application and wait until Paperclip is listening on `$PORT` (or `3000` if `PORT` is unset).
 2. Open a DevPanel terminal in the running container.
 3. Generate the invite:
 
@@ -152,6 +152,7 @@ The automated pipeline uses the `develop` branch plus these labels: `ai-task`, `
 ```bash
 docker build -t devpanel/paperclip:local .
 docker run --rm -it \
+  -e PORT=3000 \
   -e PAPERCLIP_PUBLIC_URL=http://localhost:3000 \
   -p 3000:3000 -p 8080:8080 \
   -e APP_ROOT=/data \

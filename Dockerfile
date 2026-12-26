@@ -50,16 +50,15 @@ RUN mkdir -p /opt/paperclip && cd /opt/paperclip && npm init -y >/dev/null \
     && npm cache clean --force
 
 # Paperclip runtime defaults. The entrypoint starts Paperclip as the
-# foreground main process on PORT (default 3000 from the base image).
+# foreground main process on PORT (runtime value, defaulting to 3000 if unset).
 # PAPERCLIP_HOME is left unset so it resolves at runtime from APP_ROOT/WEB_ROOT.
+# Do not hard-code EXPOSE; the listening port stays dynamic via PORT.
 ENV PAPERCLIP_NO_BROWSER=1
 ENV PAPERCLIP_DEPLOYMENT_MODE=authenticated
 ENV PAPERCLIP_BIND=lan
 
 # Dedicated PVC mount point, in case a user mounts Paperclip state at /paperclip
 RUN mkdir -p /paperclip && chown www:www /paperclip
-
-EXPOSE 3000
 
 COPY scripts /scripts
 RUN chmod +x /scripts/docker-entrypoint.sh

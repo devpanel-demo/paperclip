@@ -13,7 +13,8 @@ The image extends `devpanel/nodejs:26-base` (Debian Bookworm, Node 26, user `www
 - Install OpenCode globally as `opencode-ai@latest` (CLI binary `opencode`). Do **not** install OpenClaw.
 - Install Paperclip project-locally in `/opt/paperclip`. Do **not** use `npm install -g paperclipai`.
 - Set `ENV CLAUDE_CODE_EXECUTABLE=/usr/local/bin/claude`.
-- Paperclip is the default foreground main process on `PORT=3000` when `DP_APP_CMD` is unset. `DP_APP_CMD` is an optional override.
+- Paperclip is the default foreground main process on `$PORT` when `DP_APP_CMD` is unset. The entrypoint uses `PORT` when provided and defaults to `3000` only if `PORT` is unset. `DP_APP_CMD` is an optional override.
+- Do **not** hard-code `EXPOSE` in the Dockerfile. The listening port stays dynamic at runtime via `PORT`.
 - Leave `PAPERCLIP_HOME` unset in the image. At runtime it defaults to `${APP_ROOT:-${WEB_ROOT}}/.paperclip`, falling back to `/var/www/html/.paperclip` only if neither `$APP_ROOT` nor `$WEB_ROOT` is set.
 - Keep `PAPERCLIP_DEPLOYMENT_MODE=authenticated` and `PAPERCLIP_BIND=lan`.
 - Do not hard-code `/var/www/html` as the application mount; DevPanel may set `$APP_ROOT` or `$WEB_ROOT` to another path.
