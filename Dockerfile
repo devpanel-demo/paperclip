@@ -24,8 +24,9 @@ RUN npm install -g \
     ai \
     langchain
 
-# openclaw requires --allow-scripts due to native daemon setup
-RUN npm install -g openclaw@latest --allow-scripts=openclaw
+# OpenCode CLI (binary: opencode)
+RUN npm install -g --allow-scripts=opencode-ai opencode-ai@latest \
+    && opencode --version
 
 # AI coding CLIs: Gemini CLI, Claude Code, Grok CLI
 RUN npm install -g @google/gemini-cli @anthropic-ai/claude-code @xai-official/grok \

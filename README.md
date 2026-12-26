@@ -117,7 +117,7 @@ Container logs also show Paperclip startup output, including onboarding messages
 ## What's installed
 
 - AI SDKs: `@anthropic-ai/sdk`, `openai`, `@openai/codex`, `@google/genai`, `@ai-sdk/xai`, `ai`, `langchain`
-- OpenClaw: `openclaw@latest`
+- OpenCode: `opencode-ai@latest` (`opencode`)
 - AI CLIs: Gemini CLI (`gemini`), Claude Code (`claude`), Grok CLI (`grok`)
 - Paperclip: project-local install in `/opt/paperclip`, with `paperclipai` and `pc` on `PATH`
 
