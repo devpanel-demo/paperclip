@@ -116,30 +116,27 @@ Container logs also show Paperclip startup output, including onboarding messages
 
 ## What's installed
 
-- AI SDKs: `@anthropic-ai/sdk`, `openai`, `@google/genai`, `@ai-sdk/xai`, `ai`, `langchain`
+- AI SDKs: `@anthropic-ai/sdk`, `openai`, `@openai/codex`, `@google/genai`, `@ai-sdk/xai`, `ai`, `langchain`
+- OpenCode: `opencode-ai@latest` (`opencode`)
+- AI CLIs: Gemini CLI (`gemini`), Claude Code (`claude`), Grok CLI (`grok`) — installed at `@latest`
 - Paperclip: project-local install in `/opt/paperclip`, with `paperclipai` and `pc` on `PATH`
 
 Paperclip is installed in `/opt/paperclip` because a global `npm install -g paperclipai` leaves dependency folders empty and the server fails to start.
 
 ### Pinned versions
 
-The main app and primary CLI packages are pinned to exact versions through Dockerfile `ARG`s. Do not use floating `@latest` tags. Bump these pins together with `VERSION` for each new release.
+Only the main template application is pinned. AI CLI tools stay on `@latest`. Bump `PAPERCLIP_VERSION` together with `VERSION` for each new release.
 
 | ARG | Default | Package |
 | --- | --- | --- |
 | `PAPERCLIP_VERSION` | `2026.1221.0` | `paperclipai` |
-| `OPENCODE_VERSION` | `1.19.6` | `opencode-ai` (`opencode`) |
-| `CLAUDE_CODE_VERSION` | `2.1.358` | `@anthropic-ai/claude-code` (`claude`) |
-| `CODEX_VERSION` | `0.180.0` | `@openai/codex` (`codex`) |
-| `GEMINI_CLI_VERSION` | `0.74.1` | `@google/gemini-cli` (`gemini`) |
-| `GROK_CLI_VERSION` | `1.0.116` | `@xai-official/grok` (`grok`) |
 
 ## Release workflow
 
 Image versions come from the [`VERSION`](VERSION) file and must be SemVer `X.Y.Z`.
 
 1. Land changes on `develop`. CI publishes `devpanel/paperclip:rc` and `devpanel/paperclip:vX.Y.Z-rc.<run>`.
-2. Bump `VERSION` when you are ready for a production release (`1.0.0` → `1.0.1`, `1.1.0`, or `2.0.0`). Also bump the pinned package `ARG`s in the Dockerfile when those tools change.
+2. Bump `VERSION` when you are ready for a production release (`1.0.0` → `1.0.1`, `1.1.0`, or `2.0.0`). Also bump `PAPERCLIP_VERSION` in the Dockerfile when the Paperclip app version changes.
 3. Merge to `main`. CI publishes `devpanel/paperclip:latest` and `devpanel/paperclip:vX.Y.Z`.
 4. If `vX.Y.Z` already exists on Docker Hub, the publish job fails. Bump `VERSION` and publish again.
 

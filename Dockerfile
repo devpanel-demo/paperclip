@@ -1,13 +1,8 @@
 ARG BASE_IMAGE=devpanel/nodejs:26-base
 FROM ${BASE_IMAGE}
 
-# Pin the main app and primary CLI packages so each SemVer release is reproducible.
+# Pin the main template application so each SemVer release is reproducible.
 ARG PAPERCLIP_VERSION=2026.1221.0
-ARG OPENCODE_VERSION=1.19.6
-ARG CLAUDE_CODE_VERSION=2.1.358
-ARG CODEX_VERSION=0.180.0
-ARG GEMINI_CLI_VERSION=0.74.1
-ARG GROK_CLI_VERSION=1.0.116
 
 # Debian Bookworm, Node 26.15.1, user www (UID/GID 1000) with passwordless sudo,
 # code-server on 8080, and default PORT=3000 come from the base image.
@@ -26,21 +21,18 @@ USER root
 RUN npm install -g \
     @anthropic-ai/sdk \
     openai \
-    @openai/codex@${CODEX_VERSION} \
+    @openai/codex@latest \
     @google/genai \
     @ai-sdk/xai \
     ai \
     langchain
 
 # OpenCode CLI (binary: opencode)
-RUN npm install -g --allow-scripts=opencode-ai opencode-ai@${OPENCODE_VERSION} \
+RUN npm install -g --allow-scripts=opencode-ai opencode-ai@latest \
     && opencode --version
 
 # AI coding CLIs: Gemini CLI, Claude Code, Grok CLI
-RUN npm install -g \
-      @google/gemini-cli@${GEMINI_CLI_VERSION} \
-      @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
-      @xai-official/grok@${GROK_CLI_VERSION} \
+RUN npm install -g @google/gemini-cli@latest @anthropic-ai/claude-code@latest @xai-official/grok@latest \
       --allow-scripts=@anthropic-ai/claude-code,@xai-official/grok \
     && gemini --version && claude --version && grok --version \
     && rm -rf /root/.grok

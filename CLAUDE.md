@@ -10,15 +10,10 @@ The image extends `devpanel/nodejs:26-base` (Debian Bookworm, Node 26, user `www
 
 - Base image: `ARG BASE_IMAGE=devpanel/nodejs:26-base` / `FROM ${BASE_IMAGE}`.
 - Do **not** install Tailscale.
-- Install OpenCode globally as `opencode-ai@${OPENCODE_VERSION}` (CLI binary `opencode`). Do **not** install OpenClaw.
+- Install OpenCode globally as `opencode-ai@latest` (CLI binary `opencode`). Do **not** install OpenClaw.
 - Install Paperclip project-locally in `/opt/paperclip`. Do **not** use `npm install -g paperclipai`.
-- Pin the main app and primary CLI packages to exact versions via Dockerfile `ARG`s. Do **not** use floating `@latest` tags. Bump those `ARG`s alongside `VERSION` for every new release:
-  - `PAPERCLIP_VERSION` → `paperclipai@${PAPERCLIP_VERSION}`
-  - `OPENCODE_VERSION` → `opencode-ai@${OPENCODE_VERSION}`
-  - `CLAUDE_CODE_VERSION` → `@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}`
-  - `CODEX_VERSION` → `@openai/codex@${CODEX_VERSION}`
-  - `GEMINI_CLI_VERSION` → `@google/gemini-cli@${GEMINI_CLI_VERSION}`
-  - `GROK_CLI_VERSION` → `@xai-official/grok@${GROK_CLI_VERSION}`
+- Pin only the main template application: `ARG PAPERCLIP_VERSION=2026.1221.0` → `paperclipai@${PAPERCLIP_VERSION}`. Bump `PAPERCLIP_VERSION` alongside `VERSION` for every new release.
+- Keep AI CLI tools on `@latest`: `@anthropic-ai/claude-code`, `@openai/codex`, `@google/gemini-cli`, `@xai-official/grok`, and `opencode-ai`. Do **not** add pinned version `ARG`s for those CLIs.
 - Set `ENV CLAUDE_CODE_EXECUTABLE=/usr/local/bin/claude`.
 - Paperclip is the default foreground main process on `$PORT` when `DP_APP_CMD` is unset. The entrypoint uses `PORT` when provided and defaults to `3000` only if `PORT` is unset. `DP_APP_CMD` is an optional override.
 - Do **not** hard-code `EXPOSE` in the Dockerfile. The listening port stays dynamic at runtime via `PORT`.
