@@ -64,6 +64,8 @@ jobs:
             CHANGELOG=$(git log --oneline -20 --no-merges)
           fi
 
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+
           gh pr create \
             --base main \
             --head develop \
@@ -74,7 +76,11 @@ jobs:
 
           ---
           All CI checks passed on \`develop\`.
-          Requires manual review and approval before merge." \
+          Requires manual review and approval before merge.
+
+          ## Pre-merge checklist
+
+          - [ ] \`VERSION\` has been bumped (currently \`${VERSION}\`) — merging to \`main\` publishes the immutable tag \`devpanel/paperclip:v${VERSION}\`. If that tag already exists on Docker Hub the build will fail." \
             --label "release" \
             || echo "PR already exists or no changes to promote."
         env:
