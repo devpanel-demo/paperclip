@@ -1,0 +1,47 @@
+name: Version check for release PRs
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Read and validate VERSION
+        id: version
+        run: |
+          if [[ ! -f VERSION ]]; then
+            echo "::error::VERSION file is missing."
+            exit 1
+          fi
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::VERSION must be SemVer X.Y.Z (got '${VERSION}')."
+            exit 1
+          fi
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Check tag does not already exist on Docker Hub
+        run: |
+          TAG="devpanel/paperclip:v${VERSION}"
+          set +e
+          OUTPUT="$(docker buildx imagetools inspect "$TAG" 2>&1)"
+          STATUS=$?
+          set -e
+          if [[ $STATUS -eq 0 ]]; then
+            echo "::error::${TAG} already exists on Docker Hub. Bump the VERSION file (current: ${VERSION}) before merging to main."
+            exit 1
+          fi
+          if echo "$OUTPUT" | grep -qiE 'not found|manifest unknown|no such manifest|failed to resolve'; then
+            echo "Tag ${TAG} is available — VERSION ${VERSION} is ready to publish."
+            exit 0
+          fi
+          echo "::error::Unable to check whether ${TAG} exists on Docker Hub."
+          echo "$OUTPUT"
+          exit 1
