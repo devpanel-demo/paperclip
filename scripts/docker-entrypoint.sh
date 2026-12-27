@@ -7,6 +7,35 @@ export DATA_ROOT
 export APP_ROOT="${APP_ROOT:-$DATA_ROOT}"
 export WEB_ROOT="${WEB_ROOT:-$DATA_ROOT}"
 
+# --- LiteLLM default with BYOK precedence ---
+# DevPanel injects DP_AI_VIRTUAL_KEY and DP_AI_BASE_URL when isUsingAIKey is enabled.
+# Mapping runs only when DP_AI_USE_LITELLM is not disabled and both values are set.
+# User-provided provider keys always win. This block only exports process env and
+# never writes to PAPERCLIP_HOME, so persisted Paperclip keys and settings stay intact.
+dp_ai_use_litellm="${DP_AI_USE_LITELLM:-true}"
+dp_ai_use_litellm_lc="$(printf '%s' "$dp_ai_use_litellm" | tr '[:upper:]' '[:lower:]')"
+if [[ "$dp_ai_use_litellm_lc" != "false" && "$dp_ai_use_litellm_lc" != "0" && "$dp_ai_use_litellm_lc" != "no" ]] \
+  && [[ -n "${DP_AI_VIRTUAL_KEY:-}" && -n "${DP_AI_BASE_URL:-}" ]]; then
+  LITELLM_BASE="${DP_AI_BASE_URL}"
+  while [[ "$LITELLM_BASE" == */ ]]; do
+    LITELLM_BASE="${LITELLM_BASE%/}"
+  done
+
+  # Anthropic / Claude Code: never set ANTHROPIC_API_KEY from the virtual key.
+  # Setting ANTHROPIC_API_KEY overrides/breaks Paperclip and Claude Code auth.
+  if [[ -z "${ANTHROPIC_API_KEY:-}" && -z "${ANTHROPIC_AUTH_TOKEN:-}" && -z "${ANTHROPIC_BASE_URL:-}" ]]; then
+    export ANTHROPIC_AUTH_TOKEN="$DP_AI_VIRTUAL_KEY"
+    export ANTHROPIC_BASE_URL="$LITELLM_BASE"
+  fi
+
+  # OpenAI / Codex (OpenAI-compatible)
+  if [[ -z "${OPENAI_API_KEY:-}" && -z "${OPENAI_BASE_URL:-}" ]]; then
+    export OPENAI_API_KEY="$DP_AI_VIRTUAL_KEY"
+    export OPENAI_BASE_URL="${LITELLM_BASE}/v1"
+  fi
+fi
+unset LITELLM_BASE dp_ai_use_litellm dp_ai_use_litellm_lc
+
 # --- Custom packages ---
 [ -f "${APP_ROOT}/.devpanel/custom_package_installer.sh" ] && /bin/bash "${APP_ROOT}/.devpanel/custom_package_installer.sh" >> /tmp/custom_package_installer.log
 
