@@ -71,11 +71,17 @@ If the password contains reserved URL characters, percent-encode it before inter
 | `PAPERCLIP_AUTH_PUBLIC_BASE_URL` | unset | Optional auth origin. Set this to the same value as `PAPERCLIP_PUBLIC_URL` if you need a fixed Better Auth base URL. |
 | `DATABASE_URL` | unset | External PostgreSQL URL. Unset uses embedded PostgreSQL. |
 | `CLAUDE_CODE_EXECUTABLE` | `/usr/local/bin/claude` | Makes Paperclip's ACP engine use the system Claude Code CLI. |
-| `ANTHROPIC_API_KEY` | empty | Anthropic API key. |
-| `OPENAI_API_KEY` | empty | OpenAI API key. |
+| `ANTHROPIC_API_KEY` | empty | Anthropic API key. When set, LiteLLM mapping leaves Anthropic settings untouched. |
+| `ANTHROPIC_AUTH_TOKEN` | unset | Claude Code auth token. Filled from `DP_AI_VIRTUAL_KEY` only when LiteLLM mapping runs and Anthropic BYOK is unset. |
+| `ANTHROPIC_BASE_URL` | unset | Anthropic API base URL. Filled from `DP_AI_BASE_URL` only when LiteLLM mapping runs and Anthropic BYOK is unset. |
+| `OPENAI_API_KEY` | empty | OpenAI API key. When set, LiteLLM mapping leaves OpenAI settings untouched. |
+| `OPENAI_BASE_URL` | unset | OpenAI-compatible API base URL. Filled from `${DP_AI_BASE_URL}/v1` only when LiteLLM mapping runs and OpenAI BYOK is unset. |
 | `GEMINI_API_KEY` | empty | Google Gemini API key. |
 | `XAI_API_KEY` | empty | xAI API key. |
-| `LANGCHAIN_API_KEY` | empty | LangChain API key. |
+| `LANGCHAIN_API_KEY` | empty | LangChain API key. This is for LangSmith tracing and is never set from LiteLLM. |
+| `DP_AI_VIRTUAL_KEY` | unset | LiteLLM virtual API key injected by DevPanel when `isUsingAIKey` is enabled. |
+| `DP_AI_BASE_URL` | unset | LiteLLM proxy base URL (for example `https://ai.drupalforge.org`). Trailing slashes are stripped. |
+| `DP_AI_USE_LITELLM` | enabled | Opt-out toggle for LiteLLM mapping. Set `false`, `0`, or `no` (any case) to disable. |
 | `CODES_ENABLE` | `yes` | Start code-server. |
 | `CODES_AUTH` | unset | Set `yes` to require code-server authentication. |
 | `CODES_PORT` | `8080` | code-server port. |
@@ -83,6 +89,15 @@ If the password contains reserved URL characters, percent-encode it before inter
 | `DP_HOSTNAME` | set by DevPanel | Public hostname for the application. |
 
 Pass API keys at runtime. They are empty placeholders in the image.
+
+### Default LiteLLM access and BYOK
+
+When DevPanel enables `isUsingAIKey`, it injects `DP_AI_VIRTUAL_KEY` and `DP_AI_BASE_URL`. If `DP_AI_USE_LITELLM` is not disabled and both values are present, the entrypoint maps those defaults onto Claude Code and Codex:
+
+- Anthropic / Claude Code: if `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, and `ANTHROPIC_BASE_URL` are all empty, export `ANTHROPIC_AUTH_TOKEN` from the virtual key and `ANTHROPIC_BASE_URL` from the LiteLLM base URL. The entrypoint does not set `ANTHROPIC_API_KEY`, because that variable overrides Paperclip and Claude Code auth.
+- OpenAI / Codex: if `OPENAI_API_KEY` and `OPENAI_BASE_URL` are empty, export `OPENAI_API_KEY` from the virtual key and `OPENAI_BASE_URL` as `${DP_AI_BASE_URL}/v1`.
+
+Bring Your Own Key takes precedence. Set `ANTHROPIC_API_KEY` to use your Anthropic key, and set `OPENAI_API_KEY` to use your OpenAI key. For each provider you configure, the entrypoint leaves that provider's key and base URL unchanged and does not inject the LiteLLM URL. To turn the default LiteLLM mapping off entirely, set `DP_AI_USE_LITELLM=false`. Mapping only exports process environment variables; it does not overwrite keys or settings already persisted under `PAPERCLIP_HOME`.
 
 ## Persistence
 
